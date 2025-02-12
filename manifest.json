@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "DM Deck maker Extention",
+  "version": "1.0.0",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:30000/*"
+  ],
+  "background": {
+    "service_worker": "src/background/index.ts"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "src/content/index.ts"
+      ],
+      "matches": [
+        "https://deck-maker.com/*"
+      ]
+    }
+  ]
+}
