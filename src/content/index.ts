@@ -1,13 +1,7 @@
+import { type Mapping } from '../shared/types'
+import { IMAGE_URL } from '../shared/constants'
+
 import { toggleButton } from './switch'
-
-const IMAGE__URL = 'https://storage.googleapis.com/ka-nabell-card-images/img/s/card/' as const
-
-type Mapping = {
-  /**original basename like `"card100219518_1.jpg"`*/
-  readonly original: string,
-  /**full url replaced with */
-  readonly replaced: string,
-}
 
 // TODO: ユーザーが設定できるようにする
 const mappings: Mapping[] = [
@@ -50,7 +44,7 @@ function revertAllCurrentCards(deckContainer: Element) {
 
     for (const map of mappings) {
       if (src === map.replaced) {
-        img.setAttribute('src', `${IMAGE__URL}${map.original}`)
+        img.setAttribute('src', `${IMAGE_URL}${map.original}`)
         break
       }
     }
@@ -131,7 +125,7 @@ function deactivate() {
 
 // HACK: ロードを遅延してレンダリングを待つ
 (() => {
-  let timer: number | undefined = undefined
+  let timer: NodeJS.Timeout | undefined = undefined
 
   const waiter = () => {
     if (document.querySelector('.MainCard') && timer) {
