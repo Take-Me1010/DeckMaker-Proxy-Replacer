@@ -18,7 +18,8 @@
         "src/content/index.ts"
       ],
       "matches": [
-        "https://deck-maker.com/*"
+        "https://deck-maker.com/dm/decks/new/",
+        "https://deck-maker.com/dm/decks/*/edit/"
       ]
     }
   ]
