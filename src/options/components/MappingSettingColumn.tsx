@@ -1,42 +1,17 @@
 import { useState } from 'react'
 
-import { MdSave, MdDelete, MdDoubleArrow, MdError } from "react-icons/md";
+import { MdSave, MdDelete, MdDoubleArrow } from "react-icons/md";
 
 import { type Mapping } from '../../shared/types'
 import { IMAGE_URL } from '../../shared/constants'
+import { isKanabellUrl } from '../../shared/utils'
 
 import { HStack, VStack } from './stacks'
 import { IconButton } from './IconButton'
 import { invalidInputStyle } from './MappingSettingColumn.css'
 
 import { useModal } from '../hooks/useModal'
-
-const originalUrlValidator = (url: string) => {
-  return url.startsWith(IMAGE_URL)
-}
-
-const UrlErrorImage: React.FC<{
-  height?: string
-}> = ({
-  height
-}) => {
-    return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: height || 'auto'
-      }}>
-        <MdError color='red'
-          fontSize='1.5rem'
-        />
-        <span>
-          URLが正しくありません
-        </span>
-      </div>
-    )
-  }
+import { ErrorImage } from './ErrorImage';
 
 export const MappingSettingColumn = ({
   mapping,
@@ -57,7 +32,7 @@ export const MappingSettingColumn = ({
   const [isOriginalUrlValid, setIsOriginalUrlValid] = useState(true)
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const isValid = originalUrlValidator(e.target.value)
+    const isValid = isKanabellUrl(e.target.value)
 
     setEditingMapping({
       ...editingMapping,
@@ -99,7 +74,7 @@ export const MappingSettingColumn = ({
             </span>
             {isOriginalUrlValid ?
               <img src={editingMapping.original} height="200px" /> :
-              <UrlErrorImage height='200px' />
+              <ErrorImage message='URLが間違えています' height='200px' />
             }
             <HStack gap={0.5}>
               <label htmlFor="original">

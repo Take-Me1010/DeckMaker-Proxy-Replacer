@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { HStack, VStack } from '../components/stacks';
 
 import {
@@ -8,7 +8,16 @@ import {
   cancelButtonStyle
 } from './useModal.css';
 
-export const useModal = (content: React.ReactElement, options?: { onConfirm?: () => void, onCancel?: () => void, danger?: boolean }) => {
+export const useModal = (
+  content: React.ReactElement,
+  options?: {
+    onConfirm?: () => void,
+    onCancel?: () => void,
+    yesText?: string,   // TODO: compose component としてリファクタリングする
+    noText?: string,
+    danger?: boolean
+  }
+) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const openModal = () => setIsOpen(true);
@@ -28,7 +37,12 @@ export const useModal = (content: React.ReactElement, options?: { onConfirm?: ()
           closeModal()
         }}
       >
-        <VStack gap={1} className={modalContentStyle}>
+        <VStack gap={1} className={modalContentStyle}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
+        >
           <div>
             {content}
           </div>
@@ -37,7 +51,7 @@ export const useModal = (content: React.ReactElement, options?: { onConfirm?: ()
               <button
                 className={options?.danger ? dangerButtonStyle : primaryButtonStyle}
                 onClick={handleConfirm}>
-                Yes
+                {options?.yesText ?? 'Yes'}
               </button>
             }
             <button
@@ -45,7 +59,9 @@ export const useModal = (content: React.ReactElement, options?: { onConfirm?: ()
               onClick={() => {
                 if (options?.onCancel) options?.onCancel()
                 closeModal()
-              }}>No</button>
+              }}>
+              {options?.noText ?? 'No'}
+            </button>
           </HStack>
         </VStack>
       </div>

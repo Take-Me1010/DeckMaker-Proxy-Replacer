@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { IconContext } from 'react-icons'
 
+import { useChromeStorageLocal } from 'use-chrome-storage';
+
 import { type Mapping } from '../shared/types'
+import { extractBasename } from '../shared/utils'
 
 import { VStack } from './components/stacks'
 import { MappingSettingColumn } from './components/MappingSettingColumn'
@@ -9,27 +12,35 @@ import { AppendMappingModalContent } from './components/AppendMappingModalConten
 
 import { useModal } from './hooks/useModal'
 
-// import { useChromeStorageLocal } from 'use-chrome-storage';
-
-
 const App = () => {
-  const [mappings, setMappings] = useState<Mapping[]>([{
-    id: 1,
-    original: 'card100219518_1.jpg',
-    replaced: 'https://storage.googleapis.com/gachi-matome.appspot.com/1/Gi2nc9QbEAAsv2k.jpg'
-  },
-  {
-    id: 2,
-    original: 'card100312932_1.jpg',
-    replaced: 'https://storage.googleapis.com/gachi-matome.appspot.com/1/02-169.jpg'
-  }])
+  const [settings, setSettings, isPersistent, error, isInitialStateResolved] = useChromeStorageLocal('settings', { mappings: [] as Mapping[] });
+
+  const mappings = settings.mappings
+  const setMappings = (mappings: Mapping[]) => {
+    setSettings({ mappings })
+  }
+
+  const [editingMapping, setEditingMapping] = useState<Omit<Mapping, 'id'>>({ original: '', replaced: '' })
 
   const { Modal: AppendMappingModal, openModal: openAppendMappingModal } = useModal(
     <AppendMappingModalContent
-      onRegister={(m) => {
-        setMappings([...mappings, m])
+      mapping={editingMapping}
+      onMappingChange={(m) => {
+        setEditingMapping(m)
       }}
     />,
+    {
+      onConfirm: () => {
+        const newMapping = {
+          id: mappings.length + 1,
+          original: extractBasename(editingMapping.original) as string,
+          replaced: editingMapping.replaced
+        } as Mapping
+        setMappings([...mappings, newMapping])
+      },
+      yesText: '登録',
+      noText: 'キャンセル'
+    }
   )
 
   return (
@@ -37,6 +48,7 @@ const App = () => {
       <IconContext.Provider value={{ size: '1.5rem' }}>
         <VStack>
           <h1>プロキシ設定画面</h1>
+          {error && <div>エラー: {error}</div>}
           <button onClick={() => openAppendMappingModal()}>
             追加登録
           </button>
@@ -49,27 +61,33 @@ const App = () => {
             margin: '10px 0'
           }}
         ></div>
-        <VStack gap={2}>
-          {mappings.map((mapping) => {
-            return (
-              <MappingSettingColumn key={mapping.id} mapping={mapping}
-                onUpdate={(m) => {
-                  const newMappings = mappings.map((e) => {
-                    if (e.id === m.id) {
-                      return m
-                    }
-                    return e
-                  })
-                  setMappings(newMappings)
-                }}
-                onRemove={(m) => {
-                  const newMappings = mappings.filter((e) => e.id !== m.id)
-                  setMappings(newMappings)
-                }}
-              />
-            )
-          })}
-        </VStack>
+        {(!isPersistent || !isInitialStateResolved) ? <div>設定を保存中...</div> :
+          <VStack gap={2}>
+            {mappings.map((mapping) => {
+              return (
+                <MappingSettingColumn key={mapping.id} mapping={mapping}
+                  onUpdate={(m) => {
+                    const newMappings = mappings.map((e) => {
+                      if (e.id === m.id) {
+                        return {
+                          ...e,
+                          original: extractBasename(m.original) as string,
+                          replaced: m.replaced
+                        }
+                      }
+                      return e
+                    })
+                    setMappings(newMappings)
+                  }}
+                  onRemove={(m) => {
+                    const newMappings = mappings.filter((e) => e.id !== m.id)
+                    setMappings(newMappings)
+                  }}
+                />
+              )
+            })}
+          </VStack>
+        }
         <AppendMappingModal />
       </IconContext.Provider>
     </>
