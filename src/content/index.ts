@@ -1,20 +1,23 @@
-import { type Mapping } from '../shared/types'
+import { type Settings, type Mapping } from '../shared/types'
 import { IMAGE_URL } from '../shared/constants'
 
 import { toggleButton } from './switch'
 
-// TODO: ユーザーが設定できるようにする
-const mappings: Mapping[] = [
-  {
-    original: 'card100219518_1.jpg',
-    replaced: 'https://storage.googleapis.com/gachi-matome.appspot.com/1/Gi2nc9QbEAAsv2k.jpg'
-  },
-  {
-    original: 'card100312932_1.jpg',
-    replaced: 'https://storage.googleapis.com/gachi-matome.appspot.com/1/02-169.jpg'
-  }
-]
+let mappings: Mapping[] = []
 
+async function loadMappings() {
+  const { settings } = await chrome.storage.local.get('settings') as { settings: Settings }
+  mappings = settings.mappings
+}
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== 'local') return
+
+  if (changes.settings) {
+    mappings = changes.settings.newValue.mappings
+    replaceAllCurrentCards(document.querySelector('.MainCards') as Element)
+  }
+})
 
 function replace(img: Element) {
   const src = img.getAttribute('src') as HTMLImageElement['src']
@@ -72,7 +75,9 @@ function initialize() {
 let deckObserver: MutationObserver | undefined = undefined
 let modalObserver: MutationObserver | undefined = undefined
 
-function activate() {
+async function activate() {
+  await loadMappings()
+
   const deckContainer = document.querySelector('.MainCards')
   if (!deckContainer) {
     throw new Error('Deck container not found')

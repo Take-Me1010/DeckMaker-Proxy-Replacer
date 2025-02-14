@@ -1,3 +1,6 @@
+export type Settings = {
+    mappings: Mapping[],
+}
 
 export type Mapping = {
     readonly id?: number,
