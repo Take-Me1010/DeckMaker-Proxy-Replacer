@@ -3,11 +3,11 @@ import type { IconBaseProps, IconType } from "react-icons";
 import { iconButtonStyle } from "./IconButton.css"
 
 export const IconButton: React.FC<{
-  Icon: React.ReactElement<IconBaseProps, IconType>,
+  icon: React.ReactElement<IconBaseProps, IconType>,
   content?: React.ReactElement,
   onClick: () => void,
 }> = ({
-  Icon,
+  icon: Icon,
   onClick,
   content
 }) => {

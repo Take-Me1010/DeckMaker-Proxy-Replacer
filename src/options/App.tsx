@@ -5,7 +5,9 @@ import { type Mapping } from '../shared/types'
 
 import { VStack } from './components/stacks'
 import { MappingSettingColumn } from './components/MappingSettingColumn'
-import { AppendMappingModal } from './components/AppendMappingModal'
+import { AppendMappingModalContent } from './components/AppendMappingModalContent'
+
+import { useModal } from './hooks/useModal'
 
 // import { useChromeStorageLocal } from 'use-chrome-storage';
 
@@ -22,14 +24,20 @@ const App = () => {
     replaced: 'https://storage.googleapis.com/gachi-matome.appspot.com/1/02-169.jpg'
   }])
 
-  const [isShowModal, setIsShowModal] = useState(false)
+  const { Modal: AppendMappingModal, openModal: openAppendMappingModal } = useModal(
+    <AppendMappingModalContent
+      onRegister={(m) => {
+        setMappings([...mappings, m])
+      }}
+    />,
+  )
 
   return (
     <>
       <IconContext.Provider value={{ size: '1.5rem' }}>
         <VStack>
           <h1>プロキシ設定画面</h1>
-          <button onClick={() => setIsShowModal(true)}>
+          <button onClick={() => openAppendMappingModal()}>
             追加登録
           </button>
         </VStack>
@@ -54,17 +62,15 @@ const App = () => {
                   })
                   setMappings(newMappings)
                 }}
+                onRemove={(m) => {
+                  const newMappings = mappings.filter((e) => e.id !== m.id)
+                  setMappings(newMappings)
+                }}
               />
             )
           })}
         </VStack>
-        <AppendMappingModal isShow={isShowModal}
-          onClose={() => setIsShowModal(false)}
-          onRegister={(m) => {
-            setMappings([...mappings, m])
-            setIsShowModal(false)
-          }}
-        />
+        <AppendMappingModal />
       </IconContext.Provider>
     </>
   )
