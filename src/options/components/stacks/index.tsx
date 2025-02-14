@@ -5,25 +5,25 @@ type StackProps = {
   gap?: 0 | 0.5 | 1 | 2 | 4
 } & React.PropsWithChildren
 
-export const Stack = ({ children, flexDirection, alignItems = 'center', gap = 0 }: StackProps) => {
+export const Stack = ({ children, flexDirection, alignItems = 'center', gap = 0, ...props }: StackProps & React.ComponentPropsWithoutRef<"div">) => {
   return (
-    <div style={{ display: 'flex', flexDirection, alignItems, gap: `${gap}rem` }}>
+    <div {...props} style={{ ...props.style, display: 'flex', flexDirection, alignItems, gap: `${gap}rem` }} >
       {children}
     </div>
   )
 }
 
-export const HStack = ({ gap, children, alignItems = 'center' }: Omit<StackProps, 'flexDirection'>) => {
+export const HStack = ({ gap, children, alignItems = 'center', ...props }: Omit<StackProps, 'flexDirection'> & React.ComponentPropsWithoutRef<"div">) => {
   return (
-    <Stack flexDirection="row" gap={gap} alignItems={alignItems}>
+    <Stack flexDirection="row" gap={gap} alignItems={alignItems} {...props}>
       {children}
     </Stack>
   )
 }
 
-export const VStack = ({ gap, children, alignItems = 'center' }: Omit<StackProps, 'flexDirection'>) => {
+export const VStack = ({ gap, children, alignItems = 'center', ...props }: Omit<StackProps, 'flexDirection'> & React.ComponentPropsWithoutRef<"div">) => {
   return (
-    <Stack flexDirection="column" gap={gap} alignItems={alignItems}>
+    <Stack flexDirection="column" gap={gap} alignItems={alignItems} {...props}>
       {children}
     </Stack>
   )

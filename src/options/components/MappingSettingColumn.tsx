@@ -1,57 +1,133 @@
+import { useState } from 'react'
+
+import { MdSave, MdDelete, MdDoubleArrow, MdError } from "react-icons/md";
 
 import { type Mapping } from '../../shared/types'
 import { IMAGE_URL } from '../../shared/constants'
 
 import { HStack, VStack } from './stacks'
+import { IconButton } from './IconButton'
+import { invalidInputStyle } from './MappingSettingColumn.css'
+
+const originalUrlValidator = (url: string) => {
+  return url.startsWith(IMAGE_URL)
+}
+
+const UrlErrorImage: React.FC<{
+  height?: string
+}> = ({
+  height
+}) => {
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: height || 'auto'
+      }}>
+        <MdError color='red'
+          fontSize='1.5rem'
+        />
+        <span>
+          URLが正しくありません
+        </span>
+      </div>
+    )
+  }
 
 export const MappingSettingColumn = ({
-  mapping
+  mapping,
+  onUpdate
 }: {
-  mapping: Mapping
+  mapping: Mapping,
+  onUpdate: (mapping: Mapping) => void
 }) => {
+
+  const [editingMapping, setEditingMapping] = useState<Mapping>({
+    id: mapping.id,
+    original: `${IMAGE_URL}${mapping.original}`,
+    replaced: mapping.replaced
+  })
+
+  const [isOriginalUrlValid, setIsOriginalUrlValid] = useState(true)
+
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const isValid = originalUrlValidator(e.target.value)
+
+    setEditingMapping({
+      ...editingMapping,
+      [e.target.name]: e.target.value
+    })
+
+    setIsOriginalUrlValid(isValid);
+  }
+
   return (
-    <HStack gap={2}>
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: '2fr 3rem 2fr 6rem',
+      alignItems: 'center',
+      alignContent: 'center',
+    }}>
       <div>
-        <VStack gap={0.5}>
+        <VStack gap={0.5} style={{
+          padding: '0.5rem 1rem',
+          border: '2px solid black',
+          borderRadius: '0.5rem',
+        }}>
           <span>
             プロキシ元カード
           </span>
-          <img src={`${IMAGE_URL}${mapping.original}`} height="200px" />
-          <div>
-            <label>
-              元画像 URL
-              <input type="url" name="original" value={`${IMAGE_URL}${mapping.original}`} />
+          {isOriginalUrlValid ?
+            <img src={editingMapping.original} height="200px" /> :
+            <UrlErrorImage height='200px' />
+          }
+          <HStack gap={0.5}>
+            <label htmlFor="original">
+              URL
             </label>
-          </div>
+            <input type="url" name="original" value={editingMapping.original}
+              onChange={onChange}
+              className={isOriginalUrlValid ? '' : invalidInputStyle}
+            />
+          </HStack>
         </VStack>
       </div>
+      <VStack>
+        <HStack>
+          <MdDoubleArrow />
+        </HStack>
+      </VStack>
       <div>
-        <span>
-          ⇨
-        </span>
-      </div>
-      <div>
-        <VStack gap={0.5}>
+        <VStack gap={0.5} style={{
+          padding: '0.5rem 1rem',
+          border: '2px solid black',
+          borderRadius: '0.5rem',
+        }}>
           <span>
             プロキシ先カード
           </span>
-          <img src={mapping.replaced} height="200px" />
-          <div>
+          <img src={editingMapping.replaced} height="200px" />
+          <HStack gap={0.5}>
             <label>
               URL
-              <input type="url" name="original" value={mapping.replaced} />
             </label>
-          </div>
+            <input type="url" name="replaced" value={editingMapping.replaced}
+              onChange={onChange} />
+          </HStack>
         </VStack>
       </div>
-      <HStack gap={1}>
-        <button>
-          更新
-        </button>
-        <button>
-          削除
-        </button>
-      </HStack>
-    </HStack>
+      <VStack gap={1}>
+        <IconButton onClick={() => onUpdate(editingMapping)}
+          Icon={<MdSave />}
+          content={<span>更新</span>}
+        />
+        <IconButton onClick={() => onUpdate(editingMapping)}
+          Icon={<MdDelete color='red'/>}
+          content={<span>削除</span>}
+        />
+      </VStack>
+    </div>
   )
 }
