@@ -2,19 +2,12 @@
   "manifest_version": 3,
   "name": "DM Deck maker Extention",
   "version": "1.0.0",
-  "permissions": [
-    "storage"
-  ],
+  "permissions": ["storage"],
   "options_page": "src/options/index.html",
   "content_scripts": [
     {
-      "js": [
-        "content.js"
-      ],
-      "matches": [
-        "https://deck-maker.com/dm/decks/new/",
-        "https://deck-maker.com/dm/decks/*/edit/"
-      ]
+      "js": ["content.js"],
+      "matches": ["https://deck-maker.com/dm/decks/new/", "https://deck-maker.com/dm/decks/*/edit/"]
     }
   ]
 }

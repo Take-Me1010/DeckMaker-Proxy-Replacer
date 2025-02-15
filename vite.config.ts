@@ -1,23 +1,20 @@
-import { defineConfig, PluginOption } from 'vite'
-import react from '@vitejs/plugin-react'
+import { crx } from "@crxjs/vite-plugin";
+import { vanillaExtractPlugin } from "@vanilla-extract/vite-plugin";
+import react from "@vitejs/plugin-react";
+import { defineConfig, PluginOption } from "vite";
+import { viteStaticCopy } from "vite-plugin-static-copy";
 
-import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
-import { viteStaticCopy } from 'vite-plugin-static-copy'
+import devManifest from "./manifest.dev.json";
 
-import { crx } from '@crxjs/vite-plugin'
-import devManifest from './manifest.dev.json'
+const plugins = (command: "build" | "serve"): PluginOption[] => {
+  const commons = [react(), vanillaExtractPlugin()];
 
-const plugins = (command: 'build' | 'serve'): PluginOption[] => {
-  const commons = [
-    react(),
-    vanillaExtractPlugin(),
-  ]
-
-  if (command === 'build') {
+  if (command === "build") {
     return [
-      ...commons, viteStaticCopy({
+      ...commons,
+      viteStaticCopy({
         targets: [
-          { src: 'manifest.json', dest: '.' },    // dest は dist 配下から見たパス
+          { src: "manifest.json", dest: "." }, // dest は dist 配下から見たパス
         ],
         structured: false,
         silent: false,
@@ -25,19 +22,20 @@ const plugins = (command: 'build' | 'serve'): PluginOption[] => {
           reloadPageOnChange: true,
         },
       }),
-    ]
+    ];
   }
 
-  if (command === 'serve') {
+  if (command === "serve") {
     return [
-      ...commons, crx({
+      ...commons,
+      crx({
         manifest: devManifest,
       }),
-    ]
+    ];
   }
 
-  return commons
-}
+  return commons;
+};
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
@@ -51,17 +49,20 @@ export default defineConfig(({ command }) => ({
   },
   build: {
     emptyOutDir: true,
-    outDir: 'dist',
-    rollupOptions: command === 'build' ? {
-      input: {
-        content: devManifest.content_scripts[0].js[0],
-        options: devManifest.options_page,
-      },
-      output: {
-        entryFileNames: '[name].js',
-        chunkFileNames: 'chunks/[name]-[hash].js',
-        assetFileNames: 'assets/[name]-[hash][extname]',
-      }
-    } : undefined,
-  }
-}))
+    outDir: "dist",
+    rollupOptions:
+      command === "build"
+        ? {
+            input: {
+              content: devManifest.content_scripts[0].js[0],
+              options: devManifest.options_page,
+            },
+            output: {
+              entryFileNames: "[name].js",
+              chunkFileNames: "chunks/[name]-[hash].js",
+              assetFileNames: "assets/[name]-[hash][extname]",
+            },
+          }
+        : undefined,
+  },
+}));

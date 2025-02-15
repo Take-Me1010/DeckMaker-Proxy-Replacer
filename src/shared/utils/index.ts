@@ -1,9 +1,9 @@
-import { IMAGE_URL } from "../constants"
+import { IMAGE_URL } from "../constants";
 
 export const isKanabellUrl = (url: string) => {
-  return url.startsWith(IMAGE_URL)
-}
+  return url.startsWith(IMAGE_URL);
+};
 
 export const extractBasename = (url: string) => {
-  return url.split('/').pop()
-}
+  return url.split("/").pop();
+};

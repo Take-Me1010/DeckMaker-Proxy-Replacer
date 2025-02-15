@@ -1,4 +1,4 @@
-import {style, StyleRule} from "@vanilla-extract/css"
+import { style, StyleRule } from "@vanilla-extract/css";
 
 export const overlayStyle = style({
   position: "fixed",
@@ -20,27 +20,27 @@ export const modalContentStyle = style({
 });
 
 const commonButtonStyle: StyleRule = {
-  padding: '0.1rem 0.5rem',
+  padding: "0.1rem 0.5rem",
   borderRadius: "5px",
-}
+};
 
 export const primaryButtonStyle = style({
   color: "white",
   border: "1px solid blue",
   backgroundColor: "blue",
-  ...commonButtonStyle
+  ...commonButtonStyle,
 });
 
 export const dangerButtonStyle = style({
   color: "white",
   border: "1px solid red",
   backgroundColor: "red",
-  ...commonButtonStyle
+  ...commonButtonStyle,
 });
 
 export const cancelButtonStyle = style({
   color: "black",
   border: "1px solid black",
   backgroundColor: "white",
-  ...commonButtonStyle
+  ...commonButtonStyle,
 });

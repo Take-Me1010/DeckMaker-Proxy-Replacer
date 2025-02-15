@@ -1,14 +1,15 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { StrictMode } from "react";
 
-import App from './App'
+import { createRoot } from "react-dom/client";
 
-const root = document.createElement('div')
-root.id = 'crx-popup-root'
-document.body.appendChild(root)
+import App from "./App";
+
+const root = document.createElement("div");
+root.id = "crx-popup-root";
+document.body.appendChild(root);
 
 createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>
-)
+);

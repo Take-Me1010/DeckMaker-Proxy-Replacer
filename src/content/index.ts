@@ -1,143 +1,145 @@
-import type { Settings, Mapping } from '../shared/types'
-import { IMAGE_URL } from '../shared/constants'
+import { IMAGE_URL } from "../shared/constants";
+import type { Settings, Mapping } from "../shared/types";
 
-import { toggleButton } from './switch'
+import { toggleButton } from "./switch";
 
-let mappings: Mapping[] = []
+let mappings: Mapping[] = [];
 
 async function loadMappings() {
-  const { settings } = await chrome.storage.local.get('settings') as { settings: Settings }
-  mappings = settings.mappings
+  const { settings } = (await chrome.storage.local.get("settings")) as {
+    settings: Settings;
+  };
+  mappings = settings.mappings;
 }
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName !== 'local') return
+  if (areaName !== "local") return;
 
   if (changes.settings) {
-    mappings = changes.settings.newValue.mappings
-    replaceAllCurrentCards(document.querySelector('.MainCards') as Element)
+    mappings = changes.settings.newValue.mappings;
+    replaceAllCurrentCards(document.querySelector(".MainCards") as Element);
   }
-})
+});
 
 function replace(img: Element) {
-  const src = img.getAttribute('src') as HTMLImageElement['src']
+  const src = img.getAttribute("src") as HTMLImageElement["src"];
 
-  const s = src.split('/')
-  const fileName = s[s.length - 1]
+  const s = src.split("/");
+  const fileName = s[s.length - 1];
 
   for (const map of mappings) {
     if (fileName === map.original) {
-      img.setAttribute('src', map.replaced)
-      break
+      img.setAttribute("src", map.replaced);
+      break;
     }
   }
 }
 
 function replaceAllCurrentCards(deckContainer: Element) {
-  const imgs = deckContainer.querySelectorAll('img.cardImage')
+  const imgs = deckContainer.querySelectorAll("img.cardImage");
   for (const img of imgs) {
-    replace(img)
+    replace(img);
   }
 }
 
 function revertAllCurrentCards(deckContainer: Element) {
-  const imgs = deckContainer.querySelectorAll('img.cardImage')
+  const imgs = deckContainer.querySelectorAll("img.cardImage");
   for (const img of imgs) {
-    const src = img.getAttribute('src') as HTMLImageElement['src']
+    const src = img.getAttribute("src") as HTMLImageElement["src"];
 
     for (const map of mappings) {
       if (src === map.replaced) {
-        img.setAttribute('src', `${IMAGE_URL}${map.original}`)
-        break
+        img.setAttribute("src", `${IMAGE_URL}${map.original}`);
+        break;
       }
     }
   }
 }
 
 function initialize() {
-  const actionsContainer = document.querySelector('.actionButtons')
+  const actionsContainer = document.querySelector(".actionButtons");
   if (!actionsContainer) {
-    throw new Error('Actions container not found')
+    throw new Error("Actions container not found");
   }
 
-  actionsContainer.prepend(toggleButton)
+  actionsContainer.prepend(toggleButton);
 
-  const tb = document.getElementById('cb_toggle_switch') as HTMLInputElement
-  tb.addEventListener('change', (e) => {
+  const tb = document.getElementById("cb_toggle_switch") as HTMLInputElement;
+  tb.addEventListener("change", (e) => {
     if ((e.target as HTMLInputElement).checked) {
-      activate()
+      activate();
     } else {
-      deactivate()
+      deactivate();
     }
   });
 }
 
-let deckObserver: MutationObserver | undefined = undefined
-let modalObserver: MutationObserver | undefined = undefined
+let deckObserver: MutationObserver | undefined = undefined;
+let modalObserver: MutationObserver | undefined = undefined;
 
 async function activate() {
-  await loadMappings()
+  await loadMappings();
 
-  const deckContainer = document.querySelector('.MainCards')
+  const deckContainer = document.querySelector(".MainCards");
   if (!deckContainer) {
-    throw new Error('Deck container not found')
+    throw new Error("Deck container not found");
   }
 
-  replaceAllCurrentCards(deckContainer)
+  replaceAllCurrentCards(deckContainer);
 
-  deckObserver = new MutationObserver(records => {
+  deckObserver = new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) {
-        const img = (node as Element).querySelector('img.cardImage')
+        const img = (node as Element).querySelector("img.cardImage");
         if (!img) {
-          continue
+          continue;
         }
 
-        replace(img)
+        replace(img);
       }
     }
-  })
+  });
 
   deckObserver.observe(deckContainer, {
-    childList: true
-  })
+    childList: true,
+  });
 
-  const modal = document.querySelector('div.cardDetailModal')
+  const modal = document.querySelector("div.cardDetailModal");
   if (!modal) {
-    throw new Error('Modal not found')
+    throw new Error("Modal not found");
   }
 
   modalObserver = new MutationObserver(() => {
-    const img = modal.querySelector('img.thumbnailImage')
-    if (!img) return
+    const img = modal.querySelector("img.thumbnailImage");
+    if (!img) return;
 
-    replace(img)
+    replace(img);
   });
 
   modalObserver.observe(modal, {
-    attributes: true,   // classに`is-show`が追加されるのでそれを監視
-  })
+    attributes: true, // classに`is-show`が追加されるのでそれを監視
+  });
 }
 
 function deactivate() {
-  deckObserver?.disconnect()
-  modalObserver?.disconnect()
+  deckObserver?.disconnect();
+  modalObserver?.disconnect();
 
-  const deckContainer = document.querySelector('.MainCards') as HTMLDivElement;
+  const deckContainer = document.querySelector(".MainCards") as HTMLDivElement;
 
-  revertAllCurrentCards(deckContainer)
+  revertAllCurrentCards(deckContainer);
 }
 
 // HACK: ロードを遅延してレンダリングを待つ
 (() => {
-  let timer: NodeJS.Timeout | undefined = undefined
+  let timer: NodeJS.Timeout | undefined = undefined;
 
   const waiter = () => {
-    if (document.querySelector('.MainCard') && timer) {
+    if (document.querySelector(".MainCard") && timer) {
       clearInterval(timer);
       initialize();
       activate();
     }
-  }
+  };
   timer = setInterval(waiter, 1000);
-})()
+})();

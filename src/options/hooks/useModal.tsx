@@ -1,21 +1,23 @@
-import React, { useState } from 'react';
-import { HStack, VStack } from '../components/stacks';
+import React, { useState } from "react";
+
+import { HStack, VStack } from "../components/stacks";
 
 import {
-  overlayStyle, modalContentStyle,
+  overlayStyle,
+  modalContentStyle,
   dangerButtonStyle,
   primaryButtonStyle,
-  cancelButtonStyle
-} from './useModal.css';
+  cancelButtonStyle,
+} from "./useModal.css";
 
 export const useModal = (
   content: React.ReactElement,
   options?: {
-    onConfirm?: () => void,
-    onCancel?: () => void,
-    yesText?: string,   // TODO: compose component としてリファクタリングする
-    noText?: string,
-    danger?: boolean
+    onConfirm?: () => void;
+    onCancel?: () => void;
+    yesText?: string; // TODO: compose component としてリファクタリングする
+    noText?: string;
+    danger?: boolean;
   }
 ) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -28,45 +30,47 @@ export const useModal = (
     closeModal();
   };
 
-  const Modal = () => (
+  const Modal = () =>
     isOpen ? (
-      <div className={overlayStyle}
+      <div
+        className={overlayStyle}
         onClick={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          closeModal()
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
         }}
       >
-        <VStack gap={1} className={modalContentStyle}
+        <VStack
+          gap={1}
+          className={modalContentStyle}
           onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
+            e.preventDefault();
+            e.stopPropagation();
           }}
         >
-          <div>
-            {content}
-          </div>
+          <div>{content}</div>
           <HStack gap={2}>
             {
               <button
                 className={options?.danger ? dangerButtonStyle : primaryButtonStyle}
-                onClick={handleConfirm}>
-                {options?.yesText ?? 'Yes'}
+                onClick={handleConfirm}
+              >
+                {options?.yesText ?? "Yes"}
               </button>
             }
             <button
               className={cancelButtonStyle}
               onClick={() => {
-                if (options?.onCancel) options?.onCancel()
-                closeModal()
-              }}>
-              {options?.noText ?? 'No'}
+                if (options?.onCancel) options?.onCancel();
+                closeModal();
+              }}
+            >
+              {options?.noText ?? "No"}
             </button>
           </HStack>
         </VStack>
       </div>
-    ) : null
-  );
+    ) : null;
 
   return { Modal, openModal, closeModal };
 };
