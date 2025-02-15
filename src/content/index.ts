@@ -79,6 +79,7 @@ function initialize() {
 
 let deckObserver: MutationObserver | undefined = undefined;
 let modalObserver: MutationObserver | undefined = undefined;
+let drawTestContainerObserver: MutationObserver | undefined = undefined;
 
 async function activate() {
   await loadMappings();
@@ -122,11 +123,31 @@ async function activate() {
   modalObserver.observe(modal, {
     attributes: true, // classに`is-show`が追加されるのでそれを監視
   });
+
+  const DrawTestContainer = document.querySelector(".DrawMainDeck");
+  if (!DrawTestContainer) {
+    throw new Error("Deck drawer not found");
+  }
+
+  drawTestContainerObserver = new MutationObserver((records) => {
+    console.log(records);
+    for (const record of records) {
+      (record.target as Element).querySelectorAll("img").forEach((img) => {
+        replace(img);
+      });
+    }
+  });
+
+  drawTestContainerObserver.observe(DrawTestContainer, {
+    childList: true,
+    subtree: true,
+  });
 }
 
 function deactivate() {
   deckObserver?.disconnect();
   modalObserver?.disconnect();
+  drawTestContainerObserver?.disconnect();
 
   const deckContainer = document.querySelector(".MainCards") as HTMLDivElement;
 

@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --config=vite.config.content.ts",
+    "build:watch": "vite build --watch",
+    "build:watch:content": "vite build --config=vite.config.content.ts --watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
