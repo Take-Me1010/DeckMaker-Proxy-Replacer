@@ -1,4 +1,4 @@
-import { type Settings, type Mapping } from '../shared/types'
+import type { Settings, Mapping } from '../shared/types'
 import { IMAGE_URL } from '../shared/constants'
 
 import { toggleButton } from './switch'
