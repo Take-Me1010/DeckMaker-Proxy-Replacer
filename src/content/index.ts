@@ -9,6 +9,9 @@ async function loadMappings() {
   const { settings } = (await chrome.storage.local.get("settings")) as {
     settings: Settings;
   };
+  if (!settings) {
+    return;
+  }
   mappings = settings.mappings;
 }
 
