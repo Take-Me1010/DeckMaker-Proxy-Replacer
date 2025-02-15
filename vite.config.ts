@@ -54,7 +54,6 @@ export default defineConfig(({ command }) => ({
       command === "build"
         ? {
             input: {
-              content: devManifest.content_scripts[0].js[0],
               options: devManifest.options_page,
             },
             output: {
