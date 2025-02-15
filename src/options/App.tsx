@@ -40,6 +40,7 @@ const App = () => {
           replaced: editingMapping.replaced,
         } as Mapping;
         setMappings([...mappings, newMapping]);
+        setEditingMapping({ original: "", replaced: "" });
       },
       yesText: "登録",
       noText: "キャンセル",
