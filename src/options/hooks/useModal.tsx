@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { HStack, VStack } from "../components/stacks";
+import { HStack, VStack } from "../../shared/components/stacks";
 
 import {
   overlayStyle,

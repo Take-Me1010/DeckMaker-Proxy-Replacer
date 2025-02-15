@@ -7,3 +7,7 @@ export const isKanabellUrl = (url: string) => {
 export const extractBasename = (url: string) => {
   return url.split("/").pop();
 };
+
+export const toFullUrl = (basename: string) => {
+  return `${IMAGE_URL}${basename}`;
+};

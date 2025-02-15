@@ -3,12 +3,12 @@ import { useState } from "react";
 import { IconContext } from "react-icons";
 import { useChromeStorageLocal } from "use-chrome-storage";
 
+import { VStack } from "../shared/components/stacks";
 import { type Mapping } from "../shared/types";
 import { extractBasename } from "../shared/utils";
 
 import { AppendMappingModalContent } from "./components/AppendMappingModalContent";
 import { MappingSettingColumn } from "./components/MappingSettingColumn";
-import { VStack } from "./components/stacks";
 import { useModal } from "./hooks/useModal";
 
 const App = () => {
