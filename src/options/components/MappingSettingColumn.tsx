@@ -10,7 +10,7 @@ import { useModal } from "../hooks/useModal";
 import { ErrorImage } from "./ErrorImage";
 import { IconButton } from "./IconButton";
 import { invalidInputStyle } from "./MappingSettingColumn.css";
-import { HStack, VStack } from "./stacks";
+import { HStack, VStack } from "../../shared/components/stacks";
 
 export const MappingSettingColumn = ({
   mapping,

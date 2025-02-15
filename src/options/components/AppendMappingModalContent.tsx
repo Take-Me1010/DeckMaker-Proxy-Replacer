@@ -2,12 +2,12 @@ import { useState } from "react";
 
 import { MdDoubleArrow } from "react-icons/md";
 
+import { HStack, VStack } from "../../shared/components/stacks";
 import { type Mapping } from "../../shared/types";
 import { isKanabellUrl } from "../../shared/utils";
 
 import { ErrorImage } from "./ErrorImage";
 import { invalidInputStyle } from "./MappingSettingColumn.css";
-import { HStack, VStack } from "./stacks";
 
 export const AppendMappingModalContent: React.FC<{
   mapping: Omit<Mapping, "id">;
