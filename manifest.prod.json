@@ -1,16 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "DM Deck maker Extention",
-  "version": "0.0.0",
+  "name": "DM Deck maker Extension",
+  "version": "1.0.0",
   "permissions": ["storage"],
-  "host_permissions": ["http://localhost:30000/*"],
   "options_page": "src/options/index.html",
   "action": {
     "default_popup": "src/popup/index.html"
   },
   "content_scripts": [
     {
-      "js": ["src/content/index.ts"],
+      "js": ["content.js"],
       "matches": ["https://deck-maker.com/dm/decks/new/", "https://deck-maker.com/dm/decks/*/edit/"]
     }
   ]
