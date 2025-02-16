@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { MdSave, MdDelete, MdDoubleArrow } from "react-icons/md";
 
-import { IMAGE_URL } from "../../shared/constants";
+import { HStack, VStack } from "../../shared/components/stacks";
 import { type Mapping } from "../../shared/types";
 import { isKanabellUrl } from "../../shared/utils";
 import { useModal } from "../hooks/useModal";
@@ -10,7 +10,6 @@ import { useModal } from "../hooks/useModal";
 import { ErrorImage } from "./ErrorImage";
 import { IconButton } from "./IconButton";
 import { invalidInputStyle } from "./MappingSettingColumn.css";
-import { HStack, VStack } from "../../shared/components/stacks";
 
 export const MappingSettingColumn = ({
   mapping,
@@ -23,7 +22,7 @@ export const MappingSettingColumn = ({
 }) => {
   const [editingMapping, setEditingMapping] = useState<Mapping>({
     id: mapping.id,
-    original: `${IMAGE_URL}${mapping.original}`,
+    original: mapping.original,
     replaced: mapping.replaced,
   });
 

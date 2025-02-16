@@ -5,7 +5,7 @@ import { useChromeStorageLocal } from "use-chrome-storage";
 
 import { VStack } from "../shared/components/stacks";
 import { type Mapping } from "../shared/types";
-import { extractBasename } from "../shared/utils";
+import { extractBasename, toFullUrl } from "../shared/utils";
 
 import { AppendMappingModalContent } from "./components/AppendMappingModalContent";
 import { MappingSettingColumn } from "./components/MappingSettingColumn";
@@ -71,7 +71,11 @@ const App = () => {
               return (
                 <MappingSettingColumn
                   key={mapping.id}
-                  mapping={mapping}
+                  mapping={{
+                    id: mapping.id,
+                    original: toFullUrl(mapping.original),
+                    replaced: mapping.replaced,
+                  }}
                   onUpdate={(m) => {
                     const newMappings = mappings.map((e) => {
                       if (e.id === m.id) {
