@@ -10,6 +10,7 @@ const PORT = 30000;
 
 const devManifest = defineManifest({
   ...prodManifest,
+  name: `${prodManifest.name} (dev)`,
   host_permissions: [`http://localhost:${PORT}/*`],
   // js を ts に変更
   content_scripts: [
@@ -35,7 +36,7 @@ const videDevConfig: UserConfig = {
   },
   build: {
     emptyOutDir: true,
-    outDir: "vite",
+    outDir: "dist-dev",
   },
 };
 
