@@ -9,5 +9,5 @@ export const extractBasename = (url: string) => {
 };
 
 export const toFullUrl = (basename: string) => {
-  return `${IMAGE_URL}${basename}`;
+  return `${IMAGE_URL}card/${basename}`;
 };

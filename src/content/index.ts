@@ -1,5 +1,5 @@
-import { IMAGE_URL } from "../shared/constants";
 import type { Settings, Mapping } from "../shared/types";
+import { toFullUrl } from "../shared/utils";
 
 import { toggleButton } from "./switch";
 
@@ -52,7 +52,7 @@ function revertAllCurrentCards(deckContainer: Element) {
 
     for (const map of mappings) {
       if (src === map.replaced) {
-        img.setAttribute("src", `${IMAGE_URL}${map.original}`);
+        img.setAttribute("src", toFullUrl(map.original));
         break;
       }
     }
