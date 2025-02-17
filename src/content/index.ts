@@ -1,6 +1,7 @@
 import type { Settings, Mapping } from "../shared/types";
 import { toFullUrl } from "../shared/utils";
 
+import { CopyButton } from "./CopyButton";
 import { toggleButton } from "./switch";
 
 let mappings: Mapping[] = [];
@@ -118,6 +119,26 @@ async function activate() {
     if (!img) return;
 
     replace(img);
+
+    const modeArea = modal.querySelector(".modeArea");
+    if (!modeArea) return;
+
+    const copyImgSrcButton = CopyButton();
+    copyImgSrcButton.addEventListener("click", (e) => {
+      const src = img.getAttribute("src");
+      if (!src) return;
+
+      navigator.clipboard.writeText(src);
+
+      const self = e.target as HTMLButtonElement;
+      const originalText = self.textContent;
+      self.textContent = "Copied!";
+      setTimeout(() => {
+        self.textContent = originalText;
+      }, 1000);
+    });
+
+    modeArea.appendChild(copyImgSrcButton);
   });
 
   modalObserver.observe(modal, {
