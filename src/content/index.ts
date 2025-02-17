@@ -171,6 +171,7 @@ function deactivate() {
   for (const ob of observers) {
     ob?.disconnect();
   }
+  observers.splice(0);
 
   const deckContainer = document.querySelector(".MainCards") as HTMLDivElement;
 
