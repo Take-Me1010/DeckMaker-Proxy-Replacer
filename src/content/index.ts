@@ -77,9 +77,7 @@ function initialize() {
   });
 }
 
-let deckObserver: MutationObserver | undefined = undefined;
-let modalObserver: MutationObserver | undefined = undefined;
-let drawTestContainerObserver: MutationObserver | undefined = undefined;
+const observers: MutationObserver[] = [];
 
 async function activate() {
   await loadMappings();
@@ -91,7 +89,7 @@ async function activate() {
 
   replaceAllCurrentCards(deckContainer);
 
-  deckObserver = new MutationObserver((records) => {
+  const deckObserver = new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         const img = (node as Element).querySelector("img.cardImage");
@@ -108,12 +106,14 @@ async function activate() {
     childList: true,
   });
 
+  observers.push(deckObserver);
+
   const modal = document.querySelector("div.cardDetailModal");
   if (!modal) {
     throw new Error("Modal not found");
   }
 
-  modalObserver = new MutationObserver(() => {
+  const modalObserver = new MutationObserver(() => {
     const img = modal.querySelector("img.thumbnailImage");
     if (!img) return;
 
@@ -124,13 +124,14 @@ async function activate() {
     attributes: true, // classに`is-show`が追加されるのでそれを監視
   });
 
+  observers.push(modalObserver);
+
   const DrawTestContainer = document.querySelector(".DrawMainDeck");
   if (!DrawTestContainer) {
     throw new Error("Deck drawer not found");
   }
 
-  drawTestContainerObserver = new MutationObserver((records) => {
-    console.log(records);
+  const drawTestContainerObserver = new MutationObserver((records) => {
     for (const record of records) {
       (record.target as Element).querySelectorAll("img").forEach((img) => {
         replace(img);
@@ -142,12 +143,34 @@ async function activate() {
     childList: true,
     subtree: true,
   });
+
+  observers.push(drawTestContainerObserver);
+
+  const drawTestCardDetailImage = document.querySelector<HTMLImageElement>(
+    ".CardDetailContainer > .mainCardArea > .thumbnailImage"
+  );
+  if (!drawTestCardDetailImage) {
+    throw new Error("Draw test card detail image not found");
+  }
+
+  const drawTestCardDetailImageObserver = new MutationObserver((records) => {
+    const img = records[0].target as HTMLImageElement;
+    if (!img) return;
+
+    replace(img);
+  });
+
+  drawTestCardDetailImageObserver.observe(drawTestCardDetailImage, {
+    attributes: true,
+  });
+
+  observers.push(drawTestCardDetailImageObserver);
 }
 
 function deactivate() {
-  deckObserver?.disconnect();
-  modalObserver?.disconnect();
-  drawTestContainerObserver?.disconnect();
+  for (const ob of observers) {
+    ob?.disconnect();
+  }
 
   const deckContainer = document.querySelector(".MainCards") as HTMLDivElement;
 
