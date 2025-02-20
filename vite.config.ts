@@ -16,7 +16,7 @@ const devManifest = defineManifest({
   content_scripts: [
     {
       js: ["src/content/index.ts"],
-      matches: ["https://deck-maker.com/dm/decks/new/", "https://deck-maker.com/dm/decks/*/edit/"],
+      matches: prodManifest.content_scripts[0].matches,
     },
   ],
 });
