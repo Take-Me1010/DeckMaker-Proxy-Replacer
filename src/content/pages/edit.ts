@@ -142,6 +142,5 @@ export function deactivate() {
   observers.splice(0);
 
   const deckContainer = document.querySelector(".MainCards") as HTMLDivElement;
-
-  replacer.revertAllCurrentCards(deckContainer);
+  if (deckContainer) replacer.revertAllCurrentCards(deckContainer);
 }

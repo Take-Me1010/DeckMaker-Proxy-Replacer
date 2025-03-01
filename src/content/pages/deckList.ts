@@ -1,4 +1,4 @@
-import { replace } from "../common/replacer";
+import * as replacer from "../common/replacer";
 import { loadMappings } from "../common/settings";
 
 export function canActivate() {
@@ -17,14 +17,7 @@ export async function activate() {
   }
 
   const deckListObserver = new MutationObserver(() => {
-    const imgs = deckList.querySelectorAll(".mainCard.card > img");
-    if (!imgs) {
-      return;
-    }
-
-    for (const img of imgs) {
-      replace(img);
-    }
+    replacer.replaceAllCurrentCards(deckList);
   });
 
   deckListObserver.observe(deckList, {
@@ -38,4 +31,7 @@ export function deactivate() {
     ob?.disconnect();
   }
   observers.splice(0);
+
+  const deckList = document.querySelector(".DMDeckList");
+  if (deckList) replacer.revertAllCurrentCards(deckList);
 }
