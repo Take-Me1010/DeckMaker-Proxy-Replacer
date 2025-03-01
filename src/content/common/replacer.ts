@@ -3,7 +3,8 @@ import { toFullUrl } from "../../shared/utils";
 import { mappings } from "./settings";
 
 export function replace(img: Element) {
-  const src = img.getAttribute("src") as HTMLImageElement["src"];
+  const src = img.getAttribute("src");
+  if (!src) return;
 
   const s = src.split("/");
   const fileName = s[s.length - 1];
@@ -17,14 +18,14 @@ export function replace(img: Element) {
 }
 
 export function replaceAllCurrentCards(deckContainer: Element) {
-  const imgs = deckContainer.querySelectorAll("img.cardImage");
+  const imgs = deckContainer.querySelectorAll("img");
   for (const img of imgs) {
     replace(img);
   }
 }
 
 export function revertAllCurrentCards(deckContainer: Element) {
-  const imgs = deckContainer.querySelectorAll("img.cardImage");
+  const imgs = deckContainer.querySelectorAll("img");
   for (const img of imgs) {
     const src = img.getAttribute("src") as HTMLImageElement["src"];
 
