@@ -10,7 +10,7 @@
   "content_scripts": [
     {
       "js": ["content.js"],
-      "matches": ["https://deck-maker.com/dm/decks/new/", "https://deck-maker.com/dm/decks/*/edit/"]
+      "matches": ["https://deck-maker.com/dm/decks/", "https://deck-maker.com/dm/decks/new/", "https://deck-maker.com/dm/decks/*/edit/"]
     }
   ]
 }
