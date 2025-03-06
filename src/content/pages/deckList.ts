@@ -7,10 +7,7 @@ export function canActivate() {
 
 export function initialize() {}
 
-const observers: MutationObserver[] = [];
-
-export async function activate() {
-  await loadMappings();
+function createDeckListObservers(): MutationObserver[] {
   const deckList = document.querySelector(".DMDeckList");
   if (!deckList) {
     throw new Error("Deck list not found");
@@ -24,6 +21,20 @@ export async function activate() {
     childList: true,
     subtree: true,
   });
+
+  return [deckListObserver];
+}
+
+/**
+ * MutationObserver をリセットするための配列
+ * NOTE: 必ず `activate` 及び `deactivate` からしか参照しないこと
+ */
+const observers: MutationObserver[] = [];
+
+export async function activate() {
+  await loadMappings();
+
+  observers.push(...createDeckListObservers());
 }
 
 export function deactivate() {
