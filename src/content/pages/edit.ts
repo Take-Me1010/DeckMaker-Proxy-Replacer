@@ -56,12 +56,15 @@ export async function activate() {
 
   observers.push(deckObserver);
 
-  const modal = document.querySelector("div.cardDetailModal");
+  const modal = document.querySelector<HTMLDivElement>("div.cardDetailModal");
   if (!modal) {
     throw new Error("Modal not found");
   }
 
-  const modalObserver = new MutationObserver(() => {
+  const modalObserver = new MutationObserver((records) => {
+    const modal = records[0]?.target as HTMLDivElement | undefined;
+    if (!modal) return;
+
     const img = modal.querySelector("img.thumbnailImage");
     if (!img) return;
 
@@ -87,6 +90,25 @@ export async function activate() {
 
     modeArea.appendChild(copyImgSrcButton);
   });
+
+  // モーダルはDOMから消されることがあるので、親要素で監視する
+  const modalWrapperObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof HTMLDivElement && node.classList.contains("cardDetailModal")) {
+          modalObserver.disconnect();
+          modalObserver.observe(node, {
+            attributes: true,
+          });
+        }
+      }
+    }
+  });
+
+  modalWrapperObserver.observe(document.querySelector(".DeckEditor") as Node, {
+    childList: true,
+  });
+  observers.push(modalWrapperObserver);
 
   modalObserver.observe(modal, {
     attributes: true, // classに`is-show`が追加されるのでそれを監視
