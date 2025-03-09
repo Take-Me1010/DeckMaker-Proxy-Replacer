@@ -18,6 +18,7 @@ export const useModal = (
     yesText?: string; // TODO: compose component としてリファクタリングする
     noText?: string;
     danger?: boolean;
+    overlayStyle?: React.CSSProperties;
   }
 ) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,6 +35,7 @@ export const useModal = (
     isOpen ? (
       <div
         className={overlayStyle}
+        style={options?.overlayStyle}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();

@@ -1,6 +1,9 @@
+import { createRoot } from "react-dom/client";
+
 import * as replacer from "../common/replacer";
 import { loadMappings } from "../common/settings";
 import { CopyButton } from "../components/CopyButton";
+import App from "../components/Options";
 import { ToggleButton } from "../components/ToggleButton";
 
 export function canActivate() {
@@ -23,6 +26,31 @@ export function initialize() {
       deactivate();
     }
   });
+
+  const deckEditor = document.querySelector<HTMLDivElement>(".DeckEditor");
+  if (!deckEditor) {
+    throw new Error("Deck editor not found");
+  }
+  const style = document.createElement("style");
+  style.type = "text/css";
+  style.textContent = /* css */ `
+    .DeckEditor {left: calc((100vw - 2 * var(--deck-editor-width)) / 2) !important;}
+    #react-root {
+      position: fixed; top: 0; left: calc((100vw - 2 * var(--deck-editor-width)) / 2 + var(--deck-editor-width));
+      padding: 1rem 1rem;
+      max-width: var(--deck-editor-width);
+      overflow-y: auto;
+      height: 100vh;
+      background-color: var(--background-color);
+    }
+  `;
+  document.head.appendChild(style);
+
+  const reactRoot = document.createElement("div");
+  reactRoot.id = "react-root";
+  (deckEditor.parentElement as Element).appendChild(reactRoot);
+
+  createRoot(reactRoot).render(<App />);
 }
 
 function createDeckObservers(): MutationObserver[] {
