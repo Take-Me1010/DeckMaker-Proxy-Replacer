@@ -51,6 +51,32 @@ function createDeckObservers(): MutationObserver[] {
   return [deckObserver];
 }
 
+function createGRAndHyperSpatialCardsObservers(): MutationObserver[] {
+  const deckContainer = document.querySelector(".GRAndHyperSpatialCards");
+  if (!deckContainer) {
+    throw new Error("GRAndHyperSpatial container not found");
+  }
+
+  const deckObserver = new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        const img = (node as Element).querySelector("img.cardImage");
+        if (!img) {
+          continue;
+        }
+
+        replacer.replace(img);
+      }
+    }
+  });
+
+  deckObserver.observe(deckContainer, {
+    childList: true,
+  });
+
+  return [deckObserver];
+}
+
 function createDetailModalObservers(): MutationObserver[] {
   /**最新のモーダル要素を取得する */
   const getModal = () => document.querySelector("div.cardDetailModal") as HTMLDivElement;
@@ -165,8 +191,15 @@ export async function activate() {
   }
   replacer.replaceAllCurrentCards(deckContainer);
 
+  const exDeckContainer = document.querySelector(".GRAndHyperSpatialCards");
+  if (!exDeckContainer) {
+    throw new Error("GRAndHyperSpatial container not found");
+  }
+  replacer.replaceAllCurrentCards(exDeckContainer);
+
   observers.push(
     ...createDeckObservers(),
+    ...createGRAndHyperSpatialCardsObservers(),
     ...createDetailModalObservers(),
     ...createDrawTestModalObservers()
   );
