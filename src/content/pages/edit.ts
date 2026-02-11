@@ -90,6 +90,13 @@ function createDetailModalObservers(): MutationObserver[] {
 
     replacer.replace(img);
 
+    // img.src が変化した時に replace する
+    const srcObserver = new MutationObserver(() => {
+      replacer.replace(img);
+    });
+    srcObserver.disconnect();
+    srcObserver.observe(img, { attributes: true });
+
     const modeArea = modal.querySelector(".modeArea");
     if (!modeArea) return;
 
