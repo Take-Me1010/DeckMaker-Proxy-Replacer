@@ -16,13 +16,13 @@ npm run build
 拡張機能の設定画面に入り、デッキメーカー側の画像の URL と、置き換えたい画像の URL を貼り付けることで登録します。
 デッキメーカーの画像の URL は、カードを選択した時のモーダルにコピーするボタン（"Copy URL"）を、拡張機能で追加しているので、それを用いると早いです。
 
-![Copy URL ボタンの例](images\copy_url_button.png)
+![Copy URL ボタンの例](./images/copy_url_button.png)
 
 右側（置き換え先）の URL は、ブラウザから到達可能な URL を貼り付けてください。試してないですが、Google Drive の公開 URL とか、localhost とかでも理屈の上では動くはず。
 
 プロキシ設定の有効無効は、ヘッダに追加したボタンで切り替えができます。 
 
-![プロキシの有効無効切り替えボタン](images\toggle_proxy.png)
+![プロキシの有効無効切り替えボタン](./images/toggle_proxy.png)
 
 なんかうまく動かないなってときは、ページをフルリロードしてください。
 
